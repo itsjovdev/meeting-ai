@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0c0c;
+      --surface: #141414;
+      --border: #222;
+      --text: #e8e8e8;
+      --muted: #555;
+      --accent: #e8e8e8;
+      --red: #c0392b;
+      --blue: #2980b9;
+      --green: #27ae60;
+      --purple: #8e44ad;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--surface);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 20px;
+      height: 20px;
+      color: var(--text);
+    }
+
+    header h1 {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+    }
+
+    .rec-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--red);
+      letter-spacing: 0.08em;
+    }
+
+    .rec-badge.active { display: flex; }
+
+    .rec-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--red);
+      border-radius: 50%;
+      animation: blink 1s ease-in-out infinite;
+    }
+
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+    .container {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border-right: 1px solid var(--border);
+    }
+
+    .panel:last-child { border-right: none; }
+
+    .panel-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      flex-shrink: 0;
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .panel-body::-webkit-scrollbar { width: 4px; }
+    .panel-body::-webkit-scrollbar-track { background: transparent; }
+    .panel-body::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .placeholder {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .line {
+      margin-bottom: 14px;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .speaker-tag {
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 3px;
+      margin-right: 8px;
+      letter-spacing: 0.04em;
+    }
+
+    .speaker-A { background: #1a2a3a; color: #5b9bd5; }
+    .speaker-B { background: #1a2a1a; color: #5bc478; }
+    .speaker-C { background: #2a1a2a; color: #c478c4; }
+    .speaker-D { background: #2a2a1a; color: #c4b478; }
+    .speaker-default { background: #1e1e1e; color: var(--muted); }
+
+    .timestamp {
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-right: 6px;
+    }
+
+    .summary {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #aaa;
+      white-space: pre-wrap;
+    }
+
+    .summary-actions {
+      margin-bottom: 16px;
+    }
+
+    .controls {
+      background: var(--surface);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      background: transparent;
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: #444; background: #1a1a1a; }
+    .btn svg { width: 14px; height: 14px; }
+
+    .btn-primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+    .btn-primary:hover { background: #ccc; border-color: #ccc; }
+
+    .btn-danger { border-color: #3a1a1a; color: var(--red); }
+    .btn-danger:hover { background: #1a0a0a; border-color: var(--red); }
+
+    .btn-blue { border-color: #1a2a3a; color: var(--blue); }
+    .btn-blue:hover { background: #0a1520; border-color: var(--blue); }
+
+    .btn-purple { border-color: #2a1a3a; color: #a855f7; }
+    .btn-purple:hover { background: #150a20; border-color: #a855f7; }
+
+    #btnStop { display: none; }
+    #btnTranscribe { display: none; }
+
+    .status-bar {
+      margin-left: auto;
+      font-size: 11px;
+      font-family: 'DM Mono', monospace;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/>
+    </svg>
+    <h1>Meeting AI</h1>
+  </div>
+  <div class="rec-badge" id="recBadge">
+    <span class="rec-dot"></span>
+    REC
+  </div>
+</header>
+
+<div class="container">
+  <div class="panel">
+    <div class="panel-header">TRANSCRIPCIÓN</div>
+    <div class="panel-body" id="transcript">
+      <p class="placeholder">La transcripción aparecerá aquí una vez finalizada la grabación.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">RESUMEN IA</div>
+    <div class="panel-body">
+      <div class="summary-actions">
+        <button class="btn btn-purple" id="btnSummarize" onclick="summarize()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+          </svg>
+          Generar resumen
+        </button>
+      </div>
+      <div class="summary" id="summary">
+        <span class="placeholder">El resumen aparecerá aquí después de transcribir.</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary" id="btnStart" onclick="startRecording()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+    </svg>
+    Iniciar grabación
+  </button>
+
+  <button class="btn btn-danger" id="btnStop" onclick="stopRecording()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <rect x="3" y="3" width="18" height="18" rx="2"/>
+    </svg>
+    Detener
+  </button>
+
+  <button class="btn btn-blue" id="btnTranscribe" onclick="transcribe()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 2 14 8 20 8"/>
+      <line x1="16" y1="13" x2="8" y2="13"/>
+      <line x1="16" y1="17" x2="8" y2="17"/>
+      <polyline points="10 9 9 9 8 9"/>
+    </svg>
+    Transcribir
+  </button>
+
+  <span class="status-bar" id="statusBar"></span>
+</div>
+
+<script>
+let mediaRecorder;
+let audioChunks = [];
+
+const speakerColors = { A: 'speaker-A', B: 'speaker-B', C: 'speaker-C', D: 'speaker-D' };
+
+async function startRecording() {
+  await navigator.mediaDevices.getUserMedia({ audio: true });
+  const devices = await navigator.mediaDevices.enumerateDevices();
+  const mics = devices.filter(d => d.kind === 'audioinput');
+
+  const stream = await navigator.mediaDevices.getUserMedia({
+    audio: { deviceId: mics[0].deviceId }
+  });
+
+  mediaRecorder = new MediaRecorder(stream);
+  mediaRecorder.start();
+  audioChunks = [];
+  mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+
+  document.getElementById('btnStart').style.display = 'none';
+  document.getElementById('btnStop').style.display = 'flex';
+  document.getElementById('recBadge').classList.add('active');
+  document.getElementById('statusBar').textContent = '';
+}
+
+async function stopRecording() {
+  mediaRecorder.stop();
+  mediaRecorder.onstop = async () => {
+    const blob = new Blob(audioChunks, { type: 'audio/webm' });
+    const arrayBuffer = await blob.arrayBuffer();
+
+    document.getElementById('statusBar').textContent = 'Guardando...';
+
+    await fetch('/save-audio', { method: 'POST', body: arrayBuffer });
+
+    document.getElementById('btnStop').style.display = 'none';
+    document.getElementById('btnTranscribe').style.display = 'flex';
+    document.getElementById('recBadge').classList.remove('active');
+    document.getElementById('transcript').innerHTML = '<p class="placeholder">Audio guardado. Haz clic en Transcribir.</p>';
+    document.getElementById('statusBar').textContent = 'Listo para transcribir';
+  };
+}
+
+async function transcribe() {
+  document.getElementById('transcript').innerHTML = '<p class="placeholder">Transcribiendo...</p>';
+  document.getElementById('statusBar').textContent = 'Procesando audio...';
+
+  const res = await fetch('/transcribe', { method: 'POST' });
+  const data = await res.json();
+
+  const lines = data.text.trim().split('\n').filter(l => l.trim());
+  let html = '';
+
+  lines.forEach(line => {
+    const match = line.match(/^\[[\d.]+s\]\s+([A-Z]):\s*(.+)$/);
+    if (match) {
+      const speaker = match[1];
+      const text = match[2];
+      const colorClass = speakerColors[speaker] || 'speaker-default';
+      const timeMatch = line.match(/^\[([\d.]+)s\]/);
+      const time = timeMatch ? timeMatch[1] + 's' : '';
+      html += `<div class="line">
+        <span class="timestamp">${time}</span>
+        <span class="speaker-tag ${colorClass}">${speaker}</span>
+        ${text}
+      </div>`;
+    } else {
+      html += `<div class="line"><span class="timestamp"></span>${line}</div>`;
+    }
+  });
+
+  document.getElementById('transcript').innerHTML = html || '<p class="placeholder">No se detectó audio.</p>';
+  document.getElementById('statusBar').textContent = '';
+}
+
+async function summarize() {
+  const text = document.getElementById('transcript').innerText;
+  document.getElementById('summary').textContent = 'Generando resumen...';
+
+  const res = await fetch('/summarize', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  const data = await res.json();
+  document.getElementById('summary').textContent = data.summary;
+}
+</script>
+
+</body>
+</html>

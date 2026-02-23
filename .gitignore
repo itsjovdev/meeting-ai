@@ -1,0 +1,22 @@
+# Entornos Python
+venv/
+venv311/
+
+# Dependencias Node
+node_modules/
+
+# Variables de entorno (API keys)
+.env
+
+# Archivos de audio temporales
+*.webm
+*.wav
+
+# Archivos de prueba
+record.html
+audio.wav
+audio.webm
+
+# Python cache
+__pycache__/
+*.pyc
