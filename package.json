@@ -1,12 +1,13 @@
 {
-  "name": "prueba-audio",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "meeting-ai",
+  "version": "2.0.0",
+  "description": "Transcripción y resumen de reuniones con detección de speakers",
+  "main": "server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node server.js",
+    "dev": "node --watch server.js"
   },
-  "keywords": [],
+  "keywords": ["meeting", "transcription", "diarization", "ai"],
   "author": "",
   "license": "ISC",
   "dependencies": {
