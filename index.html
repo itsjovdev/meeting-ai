@@ -339,17 +339,17 @@ async function transcribe() {
   const res = await fetch('/transcribe', { method: 'POST' });
   const data = await res.json();
 
-  const lines = data.text.trim().split('\n').filter(l => l.trim());
+  const lines = data.text.replace(/\r/g, '').trim().split('\n').filter(l => l.trim());
   let html = '';
 
   lines.forEach(line => {
-    const match = line.match(/^\[[\d.]+s\]\s+([A-Z]):\s*(.+)$/);
+    line = line.trim();
+    const match = line.match(/^\[([\d.]+)s\]\s*(?:Speaker\s+)?([A-Z]):\s*(.+)/);
     if (match) {
-      const speaker = match[1];
-      const text = match[2];
+      const time = match[1] + 's';
+      const speaker = match[2];
+      const text = match[3];
       const colorClass = speakerColors[speaker] || 'speaker-default';
-      const timeMatch = line.match(/^\[([\d.]+)s\]/);
-      const time = timeMatch ? timeMatch[1] + 's' : '';
       html += `<div class="line">
         <span class="timestamp">${time}</span>
         <span class="speaker-tag ${colorClass}">${speaker}</span>
@@ -362,6 +362,8 @@ async function transcribe() {
 
   document.getElementById('transcript').innerHTML = html || '<p class="placeholder">No se detectó audio.</p>';
   document.getElementById('statusBar').textContent = '';
+  document.getElementById('btnTranscribe').style.display = 'none';
+  document.getElementById('btnStart').style.display = 'flex';
 }
 
 async function summarize() {
